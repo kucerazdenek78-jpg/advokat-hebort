@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUDr. Dušan Hebort — Koncept A (Noir)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0c; --bg2:#111115; --ink:#f4f1ea; --muted:#8a8a93;
+    --gold:#c9a24b; --gold-2:#e7c874; --line:rgba(255,255,255,.1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden}
+  /* mouse spotlight */
+  .spot{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%), rgba(201,162,75,.10), transparent 60%);
+    transition:background .15s ease}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;position:relative;z-index:3}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:400;line-height:1.02;letter-spacing:-.02em}
+  .eyebrow{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:500}
+
+  /* nav */
+  header{position:fixed;top:0;left:0;right:0;z-index:20;backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:.3s}
+  header.scrolled{background:rgba(10,10,12,.7);border-color:var(--line)}
+  nav{display:flex;align-items:center;justify-content:space-between;height:78px;max-width:1180px;margin:0 auto;padding:0 32px}
+  .logo{font-family:'Fraunces',serif;font-size:1.15rem;letter-spacing:.02em}
+  .logo b{color:var(--gold)}
+  .nlinks{display:flex;gap:34px}
+  .nlinks a{font-size:.82rem;letter-spacing:.08em;color:var(--muted);transition:.25s}
+  .nlinks a:hover{color:var(--ink)}
+  @media(max-width:780px){.nlinks{display:none}}
+
+  /* hero */
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 0 60px;position:relative}
+  .hero .kicker{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+  .hero .kicker .ln{height:1px;width:60px;background:var(--gold);display:inline-block}
+  .hero h1{font-size:clamp(3.2rem,12vw,9.5rem);font-weight:300}
+  .hero h1 .lastname{font-style:italic;color:var(--gold-2)}
+  .hero h1 .w{display:inline-block;opacity:0;transform:translateY(40px) rotate(4deg);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .hero .sub{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px 28px;color:var(--muted);font-size:1.05rem;max-width:720px}
+  .hero .sub b{color:var(--ink);font-weight:400}
+  .hero .scroll{position:absolute;bottom:34px;left:32px;font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+  .hero .scroll::before{content:"";width:1px;height:40px;background:linear-gradient(var(--gold),transparent);display:inline-block;animation:drop 1.8s infinite}
+  @keyframes drop{0%{opacity:.2;transform:scaleY(.3);transform-origin:top}50%{opacity:1}100%{opacity:.2;transform:scaleY(1)}}
+
+  .mono{position:absolute;right:32px;top:46%;transform:translateY(-50%);font-family:'Fraunces',serif;font-size:clamp(8rem,22vw,20rem);color:transparent;-webkit-text-stroke:1px rgba(201,162,75,.18);line-height:1;z-index:0;pointer-events:none;user-select:none}
+  @media(max-width:900px){.mono{opacity:.4;font-size:14rem}}
+
+  section{padding:120px 0;position:relative}
+  .shead{display:flex;align-items:baseline;gap:20px;margin-bottom:60px}
+  .shead .num{font-family:'Fraunces',serif;color:var(--gold);font-size:1rem}
+  .shead h2{font-size:clamp(2rem,5vw,3.4rem);font-weight:300}
+
+  /* about */
+  .about{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+  .about p{font-size:1.15rem;color:#cfcbc2;margin-bottom:22px;max-width:46ch}
+  .stats{display:flex;gap:50px;margin-top:40px}
+  .stat .n{font-family:'Fraunces',serif;font-size:3rem;color:var(--gold-2)}
+  .stat .l{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .portrait{aspect-ratio:3/4;border:1px solid var(--line);position:relative;overflow:hidden;background:
+    linear-gradient(135deg,#15151a,#0c0c0f);display:flex;align-items:center;justify-content:center}
+  .portrait .mk{font-family:'Fraunces',serif;font-size:7rem;color:rgba(201,162,75,.25)}
+  .portrait .cap{position:absolute;bottom:18px;left:18px;right:18px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .portrait::after{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--px,70%) var(--py,30%),rgba(201,162,75,.18),transparent 60%)}
+  @media(max-width:820px){.about{grid-template-columns:1fr;gap:40px}.portrait{max-width:380px}}
+
+  /* practice — big interactive list */
+  .areas{border-top:1px solid var(--line)}
+  .area{border-bottom:1px solid var(--line);padding:38px 0;display:grid;grid-template-columns:70px 1fr auto;gap:24px;align-items:center;cursor:default;transition:.4s;position:relative}
+  .area::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(201,162,75,.08),transparent);transition:.4s;z-index:-1}
+  .area:hover::before{width:100%}
+  .area:hover{padding-left:20px}
+  .area .idx{font-family:'Fraunces',serif;color:var(--gold);font-size:1.1rem}
+  .area h3{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:300;transition:.4s}
+  .area:hover h3{font-style:italic;color:var(--gold-2)}
+  .area .desc{color:var(--muted);font-size:.95rem;max-width:40ch;justify-self:end;text-align:right}
+  @media(max-width:720px){.area{grid-template-columns:40px 1fr}.area .desc{display:none}}
+
+  /* contact */
+  .contact{background:linear-gradient(180deg,transparent,rgba(201,162,75,.04))}
+  .cgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:60px}
+  .cbig{font-family:'Fraunces',serif;font-size:clamp(2.4rem,6vw,4.2rem);font-weight:300;line-height:1.05}
+  .cbig em{color:var(--gold-2)}
+  .cinfo{display:grid;gap:26px;align-content:center}
+  .ci .l{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .ci .v{font-size:1.2rem}
+  .ci .v a:hover{color:var(--gold-2)}
+  @media(max-width:820px){.cgrid{grid-template-columns:1fr;gap:40px}}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .badge{position:fixed;left:18px;bottom:18px;z-index:30;background:rgba(201,162,75,.12);border:1px solid var(--gold);color:var(--gold-2);font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;padding:7px 14px;border-radius:40px;backdrop-filter:blur(6px)}
+</style>
+</head>
+<body>
+<div class="spot" id="spot"></div>
+<div class="grain"></div>
+<div class="badge">Koncept A · Noir</div>
+
+<header id="hdr">
+  <nav>
+    <a class="logo" href="#">D<b>·</b>H</a>
+    <div class="nlinks">
+      <a href="#o">Advokát</a><a href="#pravo">Právo</a><a href="#kontakt">Kontakt</a>
+    </div>
+  </nav>
+</header>
+
+<div class="wrap">
+  <section class="hero" id="top">
+    <div class="mono">DH</div>
+    <div class="kicker"><span class="ln"></span><span class="eyebrow">Advokátní kancelář · Most</span></div>
+    <h1 id="h1">
+      <span class="w" style="animation-delay:.05s">JUDr.</span>
+      <span class="w" style="animation-delay:.15s">Dušan</span><br>
+      <span class="w lastname" style="animation-delay:.28s">Hebort</span>
+      <span class="w" style="animation-delay:.42s">Ph.D.</span>
+    </h1>
+    <div class="sub">
+      <span><b>Obhajoba.</b> Zastupování. Rozvaha.</span>
+      <span>Občanské · obchodní · trestní · ústavní právo.</span>
+    </div>
+    <div class="scroll">Scroll</div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="o">
+    <div class="shead reveal"><span class="num">01</span><h2>O advokátovi</h2></div>
+    <div class="about">
+      <div class="reveal">
+        <p>Vystudoval jsem Právnickou fakultu Univerzity Karlovy v Praze, kde jsem absolvoval i doktorské studium. Jako advokát se sídlem v Mostě se věnuji občanskému, obchodnímu a trestnímu právu.</p>
+        <p>Každý případ posuzuji samostatně — s důrazem na srozumitelnost a důslednou ochranu zájmů klienta.</p>
+        <div class="stats">
+          <div class="stat"><div class="n" data-c="4">0</div><div class="l">Oblasti práva</div></div>
+          <div class="stat"><div class="n" data-c="3">0</div><div class="l">Jazyky</div></div>
+          <div class="stat"><div class="n">UK</div><div class="l">Praha · Ph.D.</div></div>
+        </div>
+      </div>
+      <div class="portrait reveal" id="port">
+        <div class="mk">DH</div>
+        <div class="cap">Zde bude portrétní fotografie</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pravo">
+    <div class="shead reveal"><span class="num">02</span><h2>Právní oblasti</h2></div>
+    <div class="areas">
+      <div class="area reveal"><span class="idx">01</span><h3>Obchodní právo</h3><div class="desc">Korporace, družstva, s.r.o., a.s., korporátní smlouvy a změny.</div></div>
+      <div class="area reveal"><span class="idx">02</span><h3>Občanské &amp; pracovní</h3><div class="desc">SVJ, smlouvy, náhrada škody, vztahy zaměstnance a zaměstnavatele.</div></div>
+      <div class="area reveal"><span class="idx">03</span><h3>Trestní právo</h3><div class="desc">Obhajoba v přípravném řízení i před soudem, zastupování poškozených.</div></div>
+      <div class="area reveal"><span class="idx">04</span><h3>Ústavní právo</h3><div class="desc">Ústavní stížnosti k Ústavnímu soudu v Brně.</div></div>
+    </div>
+  </section>
+</div>
+
+<section class="contact" id="kontakt">
+  <div class="wrap">
+    <div class="shead reveal"><span class="num">03</span><h2>Kontakt</h2></div>
+    <div class="cgrid">
+      <div class="cbig reveal">Promluvme si o&nbsp;vašem <em>případu.</em></div>
+      <div class="cinfo reveal">
+        <div class="ci"><div class="l">Telefon</div><div class="v"><a href="tel:+420777256067">+420 777 256 067</a></div></div>
+        <div class="ci"><div class="l">Sídlo</div><div class="v">Marie Pujmanové 2447<br>434 01 Most</div></div>
+        <div class="ci"><div class="l">Úřední hodiny</div><div class="v">Pondělí &amp; středa · 9–11</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <span>© 2026 JUDr. Dušan Hebort, Ph.D.</span>
+  <span>Advokátní kancelář · Most</span>
+</footer>
+
+<script>
+  const spot=document.getElementById('spot');
+  addEventListener('pointermove',e=>{spot.style.setProperty('--mx',e.clientX+'px');spot.style.setProperty('--my',e.clientY+'px');});
+  const hdr=document.getElementById('hdr');
+  addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>40));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);
+    const n=e.target.querySelector?.('[data-c]');}}),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  // count up
+  const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target,t=+el.dataset.c;let n=0;const st=setInterval(()=>{n++;el.textContent=n;if(n>=t)clearInterval(st);},180);cio.unobserve(el);}}),{threshold:.6});
+  document.querySelectorAll('[data-c]').forEach(el=>cio.observe(el));
+  // portrait light follow
+  const port=document.getElementById('port');
+  port.addEventListener('pointermove',e=>{const r=port.getBoundingClientRect();port.style.setProperty('--px',(e.clientX-r.left)+'px');port.style.setProperty('--py',(e.clientY-r.top)+'px');});
+</script>
+</body>
+</html>
